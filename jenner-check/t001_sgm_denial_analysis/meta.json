@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_sgm_denial_analysis",
+  "source_file": "SGM_Denial_forsharing.sas",
+  "source_blob_sha": "1dfe776d16232de69cd79fefece3dd88781c9914",
+  "source_commit": "9b7ad4a53256d842e8cdb6ce303760b1da68f92c",
+  "notes": "Variable derivation, subset DATA steps, PROC FREQ sample-size tables and the figure-export prep from SGM_Denial_forsharing.sas, unmodified. The libname/proc import placeholders are replaced by a mock Healthy Minds-shaped data step in autoexec.sas (80 invented rows); the export path is made relative."
+}

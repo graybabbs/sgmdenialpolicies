@@ -1,0 +1,401 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stands in for the libname + proc import of the Healthy Minds .dta file (not redistributable) */
+5          libname hms ".";
+NOTE: Library HMS assigned path=..
+6
+7          data hms.newfile;
+8          	do i = 1 to 80;
+9          		survey_2 = 1;
+10         		g = mod(i*7, 6) + 1;
+11         		sexual_h = .; sexual_l = .; sexual_g = .; sexual_bi = .; sexual_queer = .; sexual_quest = .; sexual_other = .;
+12         		if g = 1 then sexual_h = 1;
+13         		else if g = 2 then sexual_l = 1;
+14         		else if g = 3 then sexual_g = 1;
+15         		else if g = 4 then sexual_bi = 1;
+16         		else if g = 5 then sexual_queer = 1;
+17         		else sexual_quest = 1;
+18         		gender = mod(i*5, 6) + 1;
+19         		sex_birth = mod(i, 2) + 1;
+20         		free_dis_sexual = mod(i*3, 5) + 1;
+21         		free_dis_gender = mod(i*2, 5) + 1;
+22         		free_if_sexual = mod(i*4, 10) + 1;
+23         		free_if_gender = mod(i*3, 10) + 1;
+24         		free_know_sexual = mod(i*7, 10) + 1;
+25         		free_know_gender = mod(i*9, 11) + 1;
+26         		nrweight = 0.5 + mod(i, 7)/4;
+27         		output;
+28         	end;
+29         	drop i g;
+30         run;
+NOTE: DATA HMS.NEWFILE
+
+
+NOTE: The data set HMS.NEWFILE has 80 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         /**PROC CONTENTS DATA=hms.newfile; RUN;**/
+33
+34         proc format;
+35         	value sexualf 1="Heterosexual" 2="Lesbian" 3="Gay" 4="Bisexual" 5="Queer" 6="Questioning or Self-Identified";
+36         	value gendercatf 1="Transfeminine" 2="Transmasculine" 3="Other Gender Minority AFAB" 4="Other Gender Minority AMAB" 5="Cis Man" 6="Cis Woman";
+37         run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT sexualf defined (6 ranges).
+NOTE: FORMAT gendercatf defined (6 ranges).
+38
+39
+40         /**data step**/
+41         data hms.hms_full;
+42         	set hms.newfile;
+43         	if survey_2=1;
+44
+45         	/*formats*/
+46         	format sexual sexualf. gender_cat gendercatf.;
+47
+48
+49         	/*create sex_min (sexual minority) variable*/
+50         	if sexual_bi = 1 OR
+51         	   sexual_g = 1 OR
+52         	   sexual_l = 1 OR
+53         	   sexual_quest = 1 OR
+54         	   sexual_queer = 1 OR
+55         	   sexual_other = 1
+56            		then sex_min = 1;
+57
+58            	if sexual_bi = . AND
+59         	   sexual_g = . AND
+60         	   sexual_l = . AND
+61         	   sexual_quest = . AND
+62         	   sexual_queer = . AND
+63         	   sexual_other = .
+64            		then sex_min = .;
+65
+66            if sexual_h = 1
+67            		then sex_min = 0;
+68
+69            	/*create sexual orientation categorical var*/
+70            	if sexual_h = 1 then sexual = 1;
+71            		else if sexual_l = 1 then sexual = 2;
+72            		else if sexual_g = 1 then sexual = 3;
+73            		else if sexual_bi = 1 then sexual = 4;
+74            		else if sexual_queer = 1 then sexual = 5;
+75            		else if sexual_quest = 1 then sexual = 6;
+76            		else if sexual_other = 1 then sexual = 6;
+77
+78            	/*create combined sexual_othquest var*/
+79
+80            	if sexual_quest = . AND sexual_other = . then sexual_othquest = .;
+81            		else if sexual_other = 1 then sexual_othquest = 1;
+82            		else if sexual_quest = 1 then sexual_othquest = 1;
+83            		else sexual_othquest = 0;
+84
+85         	/*create transmasc and transfemme vars*/
+86         	if gender = .
+87         		then trans_f = .;
+88         	else if gender = 4
+89         		then trans_f = 1;
+90         	else if gender = 2 AND sex_birth = 2
+91         		then trans_f = 1;
+92         	else trans_f = 0;
+93
+94         	if gender = .
+95         		then trans_m = .;
+96         	else if gender = 3
+97         		then trans_m = 1;
+98         	else if gender = 1 AND sex_birth = 1
+99         		then trans_m = 1;
+100        	else trans_m = 0;
+101
+102        	if gender = .
+103        		then trans = .;
+104        	else if trans_f = 1 OR trans_m = 1
+105        		then trans = 1;
+106        	else trans = 0;
+107
+108        	/*create genderqueer/gnc variable*/
+109        	if gender = 5
+110        		then gq = 1;
+111        	else if gender = 6
+112        		then gq = 1;
+113        	else gq = 0;
+114
+115        	if gq = . OR sex_birth = .
+116        		then gq_mab = .;
+117        	else if gq = 0
+118        		then gq_mab = 0;
+119        	else if gq = 1 AND sex_birth = 1
+120        		then gq_mab = 0;
+121        	else if gq = 1 AND sex_birth = 2
+122        		then gq_mab = 1;
+123
+124        	if gq = . OR sex_birth = .
+125        		then gq_fab = .;
+126        	else if gq = 0
+127        		then gq_fab = 0;
+128        	else if gq = 1 AND sex_birth = 1
+129        		then gq_fab = 1;
+130        	else if gq = 1 AND sex_birth = 2
+131        		then gq_fab = 0;
+132
+133        	/*create gen_min variable*/
+134        	if gender = .
+135        		then gen_min = .;
+136        	else if trans = 1
+137        		then gen_min = 1;
+138        	else if gender = 5
+139        		then gen_min = 1;
+140        	else if gender = 6
+141        		then gen_min = 1;
+142        	else gen_min = 0;
+143
+144        	/*create categorical gender variable*/
+145        	if gender = .
+146        		then gender_cat = .;
+147        	else if trans_f = 1
+148        		then gender_cat = 1;
+149        	else if trans_m = 1
+150        		then gender_cat = 2;
+151        	else if gq_fab = 1
+152        		then gender_cat = 3;
+153        	else if gq_mab = 1
+154        		then gender_cat = 4;
+155        	else if gender = 1
+156        		then gender_cat = 5;
+157        	else if gender = 2
+158        		then gender_cat = 6;
+159
+160        	/*create cisman and ciswoman vars*/
+161        	if gender_cat = .
+162        		then cisman = .;
+163        	else if gender_cat = 5 AND sex_birth = 2
+164        		then cisman = 1;
+165        	else cisman = 0;
+166
+167        	if gender_cat = .
+168        		then ciswoman = .;
+169        	else if gender_cat = 6 AND sex_birth = 1
+170        		then ciswoman = 1;
+171        	else ciswoman = 0;
+172
+173        	/*create lgbtq variable*/
+174        	if gen_min = 1 then lgbtq = 1;
+175        		else if sex_min = 1 then lgbtq = 1;
+176        		else lgbtq = 0;
+177
+178
+179        	/*create ll_disclose variables*/
+180        	if 0<free_dis_sexual<=2 then ll_disclose_sexual = 1;
+181        		else if 3<=free_dis_sexual<=5 then ll_disclose_sexual = 0;
+182
+183        	if 0<free_dis_gender<=2 then ll_disclose_gender = 1;
+184        		else if 3<=free_dis_gender<=5 then ll_disclose_gender = 0;
+185
+186        	/*create disdis (distress/disclosure) variable*/
+187        	if free_dis_sexual = 1
+188        		then free_dis_sexual_o = 5;
+189        	else if free_dis_sexual = 2
+190        		then free_dis_sexual_o = 4;
+191        	else if free_dis_sexual = 3
+192        		then free_dis_sexual_o = 3;
+193        	else if free_dis_sexual = 4
+194        		then free_dis_sexual_o = 2;
+195        	else if free_dis_sexual = 5
+196        		then free_dis_sexual_o = 1;
+197
+198        	if free_dis_gender = 1
+199        		then free_dis_gender_o = 5;
+200        	else if free_dis_gender = 2
+201        		then free_dis_gender_o = 4;
+202        	else if free_dis_gender = 3
+203        		then free_dis_gender_o = 3;
+204        	else if free_dis_gender = 4
+205        		then free_dis_gender_o = 2;
+206        	else if free_dis_gender = 5
+207        		then free_dis_gender_o = 1;
+208
+209        	if free_if_sexual = 11
+210        		then free_if_sexual = .;
+211        	if free_know_sexual = 11
+212        		then free_know_sexual = .;
+213        	if free_if_gender = 11
+214        		then free_if_gender = .;
+215        	if free_know_gender = 11
+216        		then free_know_gender = .;
+217
+218        	disdis_sexual = sum(free_dis_sexual_o, free_if_sexual, free_know_sexual);
+219        	disdis_gender = sum(free_dis_gender_o, free_if_gender, free_know_gender);
+220
+221
+222        	if missing(free_dis_gender) & missing(free_dis_sexual) & missing(free_if_gender) & missing(free_if_sexual) & missing(free_know_gender) & missing(free_know_sexual)
+223        		then delete;
+224
+225        run;
+NOTE: DATA HMS.HMS_FULL
+
+
+NOTE: There were 80 observations read from the data set HMS.NEWFILE.
+NOTE: The data set HMS.HMS_FULL has 80 observations and 37 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+226
+227        /*subset datasets into all lgbt, gender minority, and sexual minority*/
+228        data hms.lgbtq;
+229        	set hms.hms_full;
+230        	if lgbtq = 1;
+231
+232        	if lgbtq = .
+233        		then delete;
+234        run;
+NOTE: DATA HMS.LGBTQ
+
+
+NOTE: There were 80 observations read from the data set HMS.HMS_FULL.
+NOTE: The data set HMS.LGBTQ has 80 observations and 37 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+235
+236        data hms.genmin;
+237        	set hms.lgbtq;
+238        	if gen_min = 1;
+239        run;
+NOTE: DATA HMS.GENMIN
+
+
+NOTE: There were 80 observations read from the data set HMS.LGBTQ.
+NOTE: The data set HMS.GENMIN has 80 observations and 37 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+240
+241        data hms.sexmin;
+242        	set hms.lgbtq;
+243        	if sex_min = 1;
+244        run;
+NOTE: DATA HMS.SEXMIN
+
+
+NOTE: There were 80 observations read from the data set HMS.LGBTQ.
+NOTE: The data set HMS.SEXMIN has 67 observations and 37 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+245
+246
+247        /*find sample sizes*/
+248        proc freq data=hms.hms_full;
+249        	tables sex_min;
+250        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+251
+252        proc freq data=hms.hms_full;
+253        	tables gen_min;
+254        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+255
+256        proc freq data=hms.lgbtq;
+257        	tables sex_min * gen_min;
+258        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+259
+260        proc freq data=hms.lgbtq;
+261        	tables sex_min * cisman;
+262        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+263
+264        proc freq data=hms.lgbtq;
+265        	tables sex_min * ciswoman;
+266        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+267
+268        /**for figures**/
+269
+270        /*prevent duplicates*/
+271        data hms.genmin_ex;
+272        	set hms.genmin;
+273
+274        	keep free_dis_sexual_o free_if_sexual free_know_sexual free_dis_gender_o free_if_gender free_know_gender gen_min sex_min group;
+275
+276        	free_dis_sexual_o=.;
+277        	free_if_sexual=.;
+278        	free_know_sexual=.;
+279        	sex_min=.;
+280        	group="gender";
+281
+282        run;
+NOTE: DATA HMS.GENMIN_EX
+
+
+NOTE: There were 80 observations read from the data set HMS.GENMIN.
+NOTE: The data set HMS.GENMIN_EX has 80 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+283
+284        data hms.sexmin_ex;
+285        	set hms.sexmin;
+286
+287        	keep free_dis_sexual_o free_if_sexual free_know_sexual free_dis_gender_o free_if_gender free_know_gender gen_min sex_min group;
+288
+289        	free_dis_gender_o=.;
+290        	free_if_gender=.;
+291        	free_know_gender=.;
+292        	gen_min=.;
+293        	group="sexual";
+294        run;
+NOTE: DATA HMS.SEXMIN_EX
+
+
+NOTE: There were 67 observations read from the data set HMS.SEXMIN.
+NOTE: The data set HMS.SEXMIN_EX has 67 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+295
+296
+297        /*prep for export for making figures*/
+298        data hms.forexport;
+299        	set hms.genmin_ex hms.sexmin_ex;
+300
+301        	free_know= sum(free_know_sexual, free_know_gender);
+302        	free_if=sum(free_if_sexual,free_if_gender);
+303        	/*free_dis=sum(free_dis_sexual_o,free_dis_gender_o);*/
+304
+305        run;
+NOTE: DATA HMS.FOREXPORT
+
+
+NOTE: There were 80 observations read from the data set HMS.GENMIN_EX.
+NOTE: There were 67 observations read from the data set HMS.SEXMIN_EX.
+NOTE: The data set HMS.FOREXPORT has 147 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+306
+307        proc means data=hms.forexport;
+308        	var free_if_sexual;
+309        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+310
+311        proc export data=hms.forexport
+312             outfile="./forexport.csv"
+313             dbms=csv
+314             replace;
+315        run;
+NOTE: PROC EXPORT data=HMS.FOREXPORT outfile=./forexport.csv
+
+100 records created in ./forexport.csv from HMS.FOREXPORT.
+NOTE: "./forexport.csv" file was successfully created.
