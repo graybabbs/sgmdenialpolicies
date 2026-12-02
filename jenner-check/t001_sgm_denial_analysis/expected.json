@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T10:40:59.800416Z",
+  "_captured_run_id": "r_261a5fb8c039484aa74321123e81a2f9",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: There were 80 observations read from the data set HMS.NEWFILE.",
+    "NOTE: The data set HMS.FOREXPORT has 147 observations and 11 variables.",
+    "NOTE: PROC EXPORT data=HMS.FOREXPORT outfile=./forexport.csv"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,111 @@
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                              sex_min    Frequency     Percent     Frequency      Percent
+                              ------------------------------------------------------------
+                                    0          13       16.25            13        16.25
+                                    1          67       83.75            80       100.00
+
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                              gen_min    Frequency     Percent     Frequency      Percent
+                              ------------------------------------------------------------
+                                    1          80      100.00            80       100.00
+
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     3
+
+                                                   The FREQ Procedure
+
+                                              Table of sex_min by gen_min
+
+                                               sex_min     gen_min
+
+                                               Frequency|
+                                               Percent  |
+                                               Row Pct  |
+                                               Col Pct  |       1|  Total
+                                               ---------+--------+
+                                                      0 |     13 |     13
+                                                        |  16.25 |  16.25
+                                                        | 100.00 |
+                                                        |  16.25 |
+                                               ---------+--------+
+                                                      1 |     67 |     67
+                                                        |  83.75 |  83.75
+                                                        | 100.00 |
+                                                        |  83.75 |
+                                               ---------+--------+
+                                               Total          80       80
+                                                          100.00   100.00
+
+
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     4
+
+                                                   The FREQ Procedure
+
+                                               Table of sex_min by cisman
+
+                                               sex_min     cisman
+
+                                               Frequency|
+                                               Percent  |
+                                               Row Pct  |
+                                               Col Pct  |       0|  Total
+                                               ---------+--------+
+                                                      0 |     13 |     13
+                                                        |  16.25 |  16.25
+                                                        | 100.00 |
+                                                        |  16.25 |
+                                               ---------+--------+
+                                                      1 |     67 |     67
+                                                        |  83.75 |  83.75
+                                                        | 100.00 |
+                                                        |  83.75 |
+                                               ---------+--------+
+                                               Total          80       80
+                                                          100.00   100.00
+
+
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     5
+
+                                                   The FREQ Procedure
+
+                                              Table of sex_min by ciswoman
+
+                                               sex_min     ciswoman
+
+                                               Frequency|
+                                               Percent  |
+                                               Row Pct  |
+                                               Col Pct  |       0|  Total
+                                               ---------+--------+
+                                                      0 |     13 |     13
+                                                        |  16.25 |  16.25
+                                                        | 100.00 |
+                                                        |  16.25 |
+                                               ---------+--------+
+                                                      1 |     67 |     67
+                                                        |  83.75 |  83.75
+                                                        | 100.00 |
+                                                        |  83.75 |
+                                               ---------+--------+
+                                               Total          80       80
+                                                          100.00   100.00
+
+
+                                                   The Jenner System             10:40 Wednesday, December 2, 2026     6
+
+                                                  The MEANS Procedure
+
+                                          Analysis Variable : free_if_sexual
+
+                            N            Mean         Std Dev         Minimum         Maximum
+                          -------------------------------------------------------------------
+                           20       5.0000000       2.9019050       1.0000000       9.0000000
+                          -------------------------------------------------------------------
+
